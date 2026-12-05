@@ -178,6 +178,20 @@ fn parse_hashed_assets(index_html: &str) -> Result<ParsedAssets, String> {
     if !index_html.contains("no-cache, no-store, must-revalidate") {
         return Err("index.html missing no-cache, no-store, must-revalidate meta tag".to_string());
     }
+    if !index_html.contains("module_or_path:") {
+        return Err(
+            "index.html must use single-object wasm-bindgen init({ module_or_path: ... })"
+                .to_string(),
+        );
+    }
+    if index_html.contains("init('./mu-ci-web_bg.wasm")
+        || index_html.contains("init(\"./mu-ci-web_bg.wasm")
+    {
+        return Err("index.html contains deprecated positional wasm-bindgen init(...)".to_string());
+    }
+    if !index_html.contains("mobile-web-app-capable") {
+        return Err("index.html missing mobile-web-app-capable meta tag".to_string());
+    }
 
     let version_tag = wasm_ver.to_string();
     Ok(ParsedAssets {
