@@ -25,8 +25,11 @@ fi
 echo "Injecting cache-busting version (?v=${BUILD_ID}) into dist/index.html..."
 sed -e "s|href=\"\./style\.css\"|href=\"./style.css?v=${BUILD_ID}\"|g" \
     -e "s|from '\./mu-ci-web\.js'|from './mu-ci-web.js?v=${BUILD_ID}'|g" \
-    -e "s|init('\./mu-ci-web_bg\.wasm')|init('./mu-ci-web_bg.wasm?v=${BUILD_ID}')|g" \
+    -e "s|module_or_path: '\./mu-ci-web_bg\.wasm'|module_or_path: './mu-ci-web_bg.wasm?v=${BUILD_ID}'|g" \
     index.html > dist/index.html
+
+grep -q "module_or_path: './mu-ci-web_bg.wasm?v=${BUILD_ID}'" dist/index.html
+grep -q 'name="mobile-web-app-capable"' dist/index.html
 
 echo "Build complete: dist/ is ready for Nginx deployment (Build ID: ${BUILD_ID})."
 ls -lh dist/
